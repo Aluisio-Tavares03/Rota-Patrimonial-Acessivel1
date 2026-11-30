@@ -312,8 +312,26 @@ O link de cada integrante mostra os commits feitos por ele no repositório. Cada
 - **Mapa de referência (E1 a E4, usado nos critérios CA01 a CA12):** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/mapa-referencia/
 - **Testes automáticos do mapa de referência:** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/tests.html
 - **Testes automáticos do app com ruas reais:** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/tests-app.html
-- **Versões no repositório:** tag `v0.1` (preservada) e tag `v0.2`.
-- **Como executar, dependências e dados:** [`README.md`](../README.md). **Roteiro e registro dos testes:** [`TESTES.md`](../TESTES.md).
+- **v0.1 preservada:** tag `v0.1`, em https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/tree/v0.1
+- **v0.2:** tag `v0.2`, em https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/tree/v0.2
+- **Roteiro e registro dos testes:** [`TESTES.md`](../TESTES.md). **Detalhes de execução, dependências e dados:** [`README.md`](../README.md).
+
+**Como acessar e executar**
+
+1. **Pela internet:** abra https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/ no navegador do computador ou do celular. Não precisa instalar nada.
+2. **No computador:** em https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1, clique em **Code → Download ZIP**, descompacte e dê dois cliques em `index.html`. O app precisa de internet só para carregar a biblioteca do mapa (Leaflet); as ruas já vêm no projeto.
+3. **Usar o app:** na etapa 1, escolha o perfil, a saída e a chegada (pela lista ou tocando no mapa). Se quiser, marque "Quero passar por um ponto de apoio". Clique em "Ver rota". Na etapa 2 aparecem a rota no mapa, o tempo, a distância, os alertas e o passo a passo.
+4. **Mapa de referência e testes:** `mapa-referencia/index.html` tem a tela com E1 a E4, usada nos critérios CA01 a CA12, e funciona sem internet. `tests.html` e `tests-app.html` rodam os testes automáticos ao serem abertos e mostram o placar no topo.
+
+### Histórico de alterações
+
+| Versão | Data | O que mudou | Onde ver |
+|---|---|---|---|
+| Entrega 1 | 17/11/2026 | Definições e planejamento: história de usuário, RF01 a RF07, RN01 a RN09, CA01 a CA08, mapa de referência e backlog. | Seções 1 a 9 deste documento. |
+| v0.1 | 19/11/2026 (apresentada em 24/11/2026) | Primeira versão: página estática com o mapa de referência E1 a E4, resultado em texto e testes automáticos (21 de 21). | Tag `v0.1` (link acima) e seção 10. |
+| v0.2 | 30/11/2026 (apresentação em 01/12/2026) | Opção de passar por um ponto de apoio (RF08, RN10 a RN12, CA09 a CA12), app em duas etapas com mapa real e rota desenhada, correção da lista de passos vazia e novos testes (27 de 27 e 13 de 13). A tela da v0.1 foi mantida como mapa de referência. | Tag `v0.2` (link acima) e esta seção 11. |
+
+A v0.1 não foi apagada: o código dela continua na tag `v0.1`, e as seções 1 a 10 deste documento continuam como foram entregues, com os ajustes registrados nas seções 10.2 e 11.
 
 ### 11.1 O que mudou e por quê
 
@@ -325,6 +343,30 @@ A apresentação da v0.1 mostrou dois limites. O primeiro é o da seção 10.4: 
 4. **O mapa de referência continua.** A página da v0.1 foi mantida em `mapa-referencia/`, com a opção nova. Ela é usada para conferir os critérios CA01 a CA12 com os valores das seções 5.1 e 5.2, que são fáceis de refazer à mão.
 
 O mapa real não era obrigatório. A equipe escolheu fazer porque a história de usuário fala de "saber antes de sair por onde ir", e uma lista de trechos E1 a E4 não mostra isso.
+
+**Escopo da v0.2: o que entrou**
+
+| Item | Onde está |
+|---|---|
+| Opção "Quero passar por um ponto de apoio" (RF08, RN10 a RN12) | App (`app/motor.js`, `calcularRota`) e mapa de referência (`regras.js`, `calcularRota`) |
+| Aviso quando não existe rota com ponto de apoio (RN11) | App e mapa de referência |
+| Mapa com as ruas reais do Bairro do Recife, Santo Antônio e São José, com 20 lugares e 4 pontos de apoio | `app/ruas.js`, `app/base.js`, `app/lugares.js` |
+| Tela em duas etapas, rota desenhada no mapa, passo a passo, tempo estimado e tipo de piso | `index.html`, `app/app.js` |
+| Interdição de rua tocando no mapa (RN05) | `app/app.js` |
+| Correção da lista de passos vazia | `app/motor.js` |
+| Testes CA09 a CA12 e testes do app (A01 a A13) | `tests.js`, `app/tests-app.js` |
+
+**O que continua fora da v0.2**
+
+| Funcionalidade | Situação |
+|---|---|
+| GPS e navegação em tempo real | Fora. A rota é planejada antes de sair, sem acompanhar a pessoa. |
+| Aplicativo de celular instalável | Fora. É uma página web, que também abre no navegador do celular. |
+| Calçadas, rampas e pisos conferidos em campo | Fora. O piso vem do OpenStreetMap; rua sem piso cadastrado é tratada como piso regular, e a maioria das ruas não tem rampa cadastrada. |
+| Atualização automática de obras, eventos, maré e clima | Fora. A interdição continua sendo uma simulação marcada à mão. |
+| Escolher qual ponto de apoio, ou passar por mais de um | Fora. A rota passa pelo ponto de apoio de menor custo. |
+| Cadastro de usuários, selo dos comerciantes parceiros, salvar rotas ou histórico | Fora. Nada é salvo; ao recarregar, as escolhas são apagadas. |
+| Lugares fora do Bairro do Recife, Santo Antônio e São José | Fora do recorte. |
 
 ### 11.2 Requisitos, regras e critérios na v0.2
 
@@ -377,14 +419,19 @@ O registro completo está em [`TESTES.md`](../TESTES.md). Resultado da execuçã
 - `tests.html` (mapa de referência): **27 de 27 aprovados**. São os 21 testes da v0.1 (CA01 a CA08, custos, bloqueio, interdição, desempate), que continuam passando, mais CA09, CA10, CA11, CA12, RN11b e RN12.
 - `tests-app.html` (app com ruas reais): **13 de 13 aprovados** (A01 a A13).
 
-| Teste | Entrada | Esperado | Observado (automatizado, 30/11/2026) |
-|---|---|---|---|
-| CA09 | Cadeirante, E3 → E4, opção desmarcada. | E3 → E4 (T4), 100 m, sem apoio. | E3 → E4, 100 m, sem apoio. |
-| CA10 | Cadeirante, E3 → E4, opção marcada. | E3 → E2 → E4 (T5, T2), 180 m, alerta de paralelepípedo em T2, apoio em E2. | E3 → E2 → E4, 180 m, alerta em T2, apoio em E2. |
-| CA11 | T5 interditado, cadeirante, E3 → E4, opção marcada. | Aviso de que não há rota com apoio e a rota E3 → E4, 100 m. | "Não existe rota com ponto de apoio para o perfil Cadeirante entre esses pontos. Esta é a rota sem ponto de apoio." e E3 → E4, 100 m. |
-| CA12 | Idoso, E1 → E4, opção marcada. | Mesma rota do CA04: E1 → E2 → E4, 200 m. | E1 → E2 → E4, 200 m. |
-| RN12 | Todos os pares e perfis, opção desmarcada. | Resultado igual ao da v0.1. | Igual em todos os pares. |
-| A09, A10 | App: cadeirante, Igreja da Madre de Deus → Rua da Moeda, opção marcada. | A rota passa por um ponto de apoio. | Passa pela Caixa Cultural Recife (795 m, desvio de 640 m em relação à rota sem apoio). |
+| Teste | Passos | Resultado esperado | Resultado observado (automatizado, 30/11/2026) | Situação |
+|---|---|---|---|---|
+| CA01 a CA08 | Repetir os passos M01 a M08 da seção 10.5 em `mapa-referencia/`, com a opção de apoio desmarcada. | Os mesmos resultados da v0.1. | Os mesmos resultados da v0.1. | Aprovado |
+| CA09 | Em `mapa-referencia/`: escolher Cadeirante, saída E3, chegada E4, deixar a opção desmarcada e clicar em "Calcular rota". | E3 → E4 (T4), 100 m, sem apoio. | E3 → E4, 100 m, custo 100, "Pontos de apoio no caminho: nenhum." | Aprovado |
+| CA10 | Em `mapa-referencia/`: Cadeirante, E3 → E4, marcar "Quero passar por um ponto de apoio" e calcular. | E3 → E2 → E4 (T5, T2), 180 m, alerta de paralelepípedo em T2, apoio em E2. | E3 → E2 → E4, 180 m, alerta em T2, apoio em E2. | Aprovado |
+| CA11 (exceção) | Em `mapa-referencia/`: abrir "Simular trecho interditado" e marcar T5; Cadeirante, E3 → E4, com a opção; calcular. | Aviso de que não há rota com apoio e a rota E3 → E4, 100 m. | "Não existe rota com ponto de apoio para o perfil Cadeirante entre esses pontos. Esta é a rota sem ponto de apoio." e E3 → E4, 100 m. | Aprovado |
+| CA12 | Em `mapa-referencia/`: Idoso, E1 → E4, com a opção; calcular. | Mesma rota do CA04: E1 → E2 → E4, 200 m. | E1 → E2 → E4, 200 m, alerta em T2, apoio em E2. | Aprovado |
+| RN12 | Automático no `tests.html`: todos os pares e perfis, com a opção desmarcada. | Resultado igual ao da v0.1. | Igual em todos os pares. | Aprovado |
+| M13 (RF08 no app) | No app: Cadeirante, saída Igreja da Madre de Deus, chegada Rua da Moeda, marcar a opção e clicar em "Ver rota". | A rota passa por um ponto de apoio e a tela diz qual. | "Esta rota passa por Caixa Cultural Recife, como você pediu", 795 m, desvio de 640 m em relação à rota sem apoio. | Aprovado |
+| M14 (passos) | No app: qualquer perfil, saída Praça da República, chegada Teatro de Santa Isabel; "Ver rota". | Um passo dizendo para seguir a pé até o teatro. | "Siga a pé de Praça da República até Teatro de Santa Isabel, que fica bem perto", 90 m. | Aprovado |
+| A12 (exceção no app) | Automático no `tests-app.html`: interdita as ruas a até 200 m de todos os apoios e pede São Pedro → Penha, idoso, com a opção. | Aviso da RN11 e rota sem apoio. | Aviso e rota sem apoio exibidos. | Aprovado |
+
+A coluna "Situação" registra a execução automatizada. A execução manual de cada integrante, com data e print, fica no [`TESTES.md`](../TESTES.md).
 
 **Caso de exceção testado (CA11 e A12).** O caso de exceção é pedir uma rota com ponto de apoio quando nenhuma é possível. No mapa de referência (CA11), com T5 interditado, o cadeirante não consegue chegar a E2 sem passar pelo degrau de T3. No app (A12), todas as ruas a até 200 m de cada ponto de apoio foram interditadas e a rota pedida foi Igreja de São Pedro dos Clérigos → Igreja da Penha, perfil idoso. Nos dois casos, a tela mostrou o aviso da RN11 e, em seguida, a rota sem apoio, sem travar e sem mostrar rota vazia. As entradas inválidas da v0.1 continuam tratadas: perfil inválido (CA07), saída igual à chegada (CA08 e A02), ponto inexistente (RN02) e falta de rota acessível (CA06 e A07).
 
