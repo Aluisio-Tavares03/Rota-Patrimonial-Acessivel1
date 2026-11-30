@@ -411,7 +411,7 @@ Cada integrante preenche a própria linha, com o link de um commit seu e como co
 
 | Integrante | O que fez na v0.2 | Link do commit | Como conferiu |
 |---|---|---|---|
-| Aluisio Tavares<br>@Aluisio-Tavares03 | Implementei a v0.2 com apoio de IA (mapa real, duas etapas, opção de ponto de apoio), os testes automáticos e esta seção. | [preencher] | Rodei `tests.html` (27 de 27) e `tests-app.html` (13 de 13) e testei o app no navegador. |
+| Aluisio Tavares<br>@Aluisio-Tavares03 | Implementei a v0.2 com apoio de IA (mapa real, duas etapas, opção de ponto de apoio), os testes automáticos e esta seção. | 7f19e49 | Rodei `tests.html` (27 de 27) e `tests-app.html` (13 de 13) e testei o app no navegador. |
 | Eric Guzik<br>@emg-tech | [preencher] | [preencher] | [preencher] |
 | Felipe Jansen<br>@fjes-sys | [preencher] | [preencher] | [preencher] |
 | João Pohlmann<br>@jfpbcs-maker | [preencher] | [preencher] | [preencher] |
