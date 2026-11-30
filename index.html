@@ -1,90 +1,329 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rota Patrimonial Acessível — v0.1</title>
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rota Patrimonial Acessível</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./app/leaflet.css">
+<style>
+/* Layout: etapa 1 = formulário + prévia do mapa lado a lado; etapa 2 = painel da rota + mapa grande. */
+:root {
+  --chao: #eef2f4;        /* fundo da página */
+  --papel: #ffffff;       /* cartões */
+  --tinta: #17212b;       /* texto */
+  --tinta-2: #5a6773;     /* texto secundário */
+  --linha: #d8e0e6;
+  --azulejo: #1f4fa3;     /* cor principal, azul dos azulejos */
+  --azulejo-claro: #e3ebf8;
+  --rota: #2f6fea;
+  --rota-borda: #1748a8;
+  --coral: #d9503a;       /* chegada */
+  --verde: #1f8a5b;       /* saída */
+  --ambar: #c98a06;       /* paralelepípedo */
+  --pedra: #8f7dd6;       /* pedra / bloquete */
+  --perigo: #c62f3a;      /* degrau / interdição */
+  --terra: #f3eee4; --agua: #b7d8ef; --rio: #a9cfec; --rua: #ffffff; --rua-borda: #d6cdbd; --calcadao: #f7e7dc;
+  --sombra: 0 1px 2px rgba(23,33,43,.06), 0 8px 24px rgba(23,33,43,.08);
+  --f-titulo: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --chao: #0f151c; --papel: #18212b; --tinta: #e8edf2; --tinta-2: #9aa7b4; --linha: #2a3542;
+  --azulejo: #7fa6f0; --azulejo-claro: #1e2c44; --rota: #5b92ff; --rota-borda: #9ec0ff;
+  --coral: #f07a64; --verde: #3cc48a; --ambar: #f0b43c; --pedra: #a99bf0; --perigo: #ff6b75;
+  --terra: #1d2530; --agua: #10283b; --rio: #12304a; --rua: #354150; --rua-borda: #2a3441; --calcadao: #3a3540;
+  --sombra: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --chao: #0f151c; --papel: #18212b; --tinta: #e8edf2; --tinta-2: #9aa7b4; --linha: #2a3542;
+  --azulejo: #7fa6f0; --azulejo-claro: #1e2c44; --rota: #5b92ff; --rota-borda: #9ec0ff;
+  --coral: #f07a64; --verde: #3cc48a; --ambar: #f0b43c; --pedra: #a99bf0; --perigo: #ff6b75;
+  --terra: #1d2530; --agua: #10283b; --rio: #12304a; --rua: #354150; --rua-borda: #2a3441; --calcadao: #3a3540;
+  --sombra: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--chao); color: var(--tinta); font: 15px/1.5 var(--f-texto); }
+h1, h2, h3 { font-family: var(--f-titulo); text-wrap: balance; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--azulejo); outline-offset: 2px; }
+.lateral { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Topo */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 1001; background: var(--papel); }
+.topo { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1000; background: var(--papel); border-bottom: 1px solid var(--linha); }
+.topo-inner { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 12px; max-width: 1280px; margin: 0 auto; }
+.marca { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+.marca-icone { width: 36px; height: 36px; flex: none; }
+.marca h1 { font-size: 17px; line-height: 1.2; }
+.marca small { display: block; color: var(--tinta-2); font-size: 12.5px; }
+.etapas { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; font-size: 13.5px; }
+.etapas li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; color: var(--tinta-2); }
+.etapas .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12.5px; border: 1.5px solid var(--linha); }
+.etapas li[aria-current="step"] { background: var(--azulejo-claro); color: var(--azulejo); font-weight: 600; }
+.etapas li[aria-current="step"] .num { background: var(--azulejo); color: var(--papel); border-color: var(--azulejo); }
+.etapas li.feita .num { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+/* Etapa 1 */
+.etapa1 { max-width: 1280px; margin: 0 auto; padding-block: 24px 40px; display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.intro { grid-column: 1 / -1; }
+.intro h2 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; letter-spacing: -.01em; max-width: 22ch; }
+.intro p { color: var(--tinta-2); max-width: 62ch; margin: 8px 0 0; }
+.cartao { background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra); }
+form.cartao { padding: 22px; display: grid; gap: 22px; min-width: 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+legend { font-family: var(--f-titulo); font-weight: 600; font-size: 15.5px; padding: 0; margin-bottom: 10px; }
+.perfis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.perfil { position: relative; }
+.perfil input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.perfil label { display: grid; gap: 6px; height: 100%; padding: 14px 12px; border: 1.5px solid var(--linha); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.perfil svg { width: 30px; height: 30px; color: var(--azulejo); }
+.perfil strong { font-size: 14px; line-height: 1.25; }
+.perfil span { font-size: 12.5px; color: var(--tinta-2); line-height: 1.35; }
+.perfil input:checked + label { border-color: var(--azulejo); background: var(--azulejo-claro); box-shadow: inset 0 0 0 1px var(--azulejo); }
+.perfil input:focus-visible + label { outline: 3px solid var(--azulejo); outline-offset: 2px; }
+.trajeto { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; }
+.trajeto .pino { width: 32px; height: 32px; border-radius: 50%; justify-self: center; display: grid; place-items: center; color: #fff; align-self: end; }
+.pino.saida { background: var(--verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--verde) 25%, transparent); }
+.pino.chegada { background: var(--coral); box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 25%, transparent); }
+.trajeto .linha-v { width: 2px; height: 14px; background: repeating-linear-gradient(var(--tinta-2) 0 3px, transparent 3px 6px); justify-self: center; grid-column: 1; }
+.campo label { display: block; font-size: 12.5px; color: var(--tinta-2); margin-bottom: 3px; }
+select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--linha); background: var(--papel); appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--tinta-2) 50%), linear-gradient(135deg, var(--tinta-2) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+select:focus { border-color: var(--azulejo); }
+.trocar { grid-column: 3; grid-row: 1 / span 3; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--papel); cursor: pointer; display: grid; place-items: center; color: var(--tinta-2); }
+.trocar:hover { color: var(--azulejo); border-color: var(--azulejo); }
+.opcoes { display: grid; gap: 8px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--azulejo); flex: none; }
+.check small { display: block; color: var(--tinta-2); font-size: 12.5px; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: 12px; border: 0; background: var(--azulejo); color: var(--papel); font-weight: 600; font-size: 15.5px; cursor: pointer; transition: filter .15s, transform .05s; }
+.botao:hover { filter: brightness(1.08); }
+.botao:active { transform: translateY(1px); }
+.botao.secundario { background: transparent; color: var(--azulejo); border: 1.5px solid var(--linha); font-size: 14px; padding: 9px 14px; }
+.erro { color: var(--perigo); font-size: 14px; font-weight: 500; min-height: 1.2em; margin: -8px 0 0; }
+.previa { position: sticky; top: 84px; min-width: 0; overflow: hidden; }
+.previa .mapa { height: min(620px, calc(100vh - 140px)); min-height: 360px; }
+.previa-legenda { display: flex; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--linha); font-size: 12.5px; color: var(--tinta-2); }
+
+/* Etapa 2 */
+.etapa2 { display: grid; grid-template-columns: 400px minmax(0, 1fr); height: calc(100dvh - var(--topo-h, 61px) - env(safe-area-inset-top, 0px)); min-height: 540px; }
+.painel { overflow-y: auto; background: var(--papel); border-right: 1px solid var(--linha); padding-block: 16px 32px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.painel-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.titulo-rota { display: grid; gap: 6px; }
+.titulo-rota h2 { font-size: 19px; line-height: 1.25; }
+.titulo-rota .seta { color: var(--tinta-2); font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--azulejo-claro); color: var(--azulejo); width: fit-content; }
+.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.numero { padding: 10px 12px; border-radius: 12px; background: var(--chao); }
+.numero b { display: block; font-family: var(--f-titulo); font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.numero span { font-size: 12px; color: var(--tinta-2); text-transform: uppercase; letter-spacing: .04em; }
+.numero.alerta b { color: var(--ambar); }
+.bloco h3 { font-size: 14px; margin-bottom: 8px; }
+.barra-piso { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--linha); }
+.barra-piso i { display: block; height: 100%; }
+.legenda-piso { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--tinta-2); }
+.legenda-piso span, .previa-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.bolinha { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.comparacao { font-size: 13.5px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--linha); color: var(--tinta-2); }
+.comparacao strong { color: var(--tinta); }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; }
+.passo { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 10px 8px; border-radius: 10px; cursor: pointer; position: relative; }
+.passo:hover, .passo.ativo { background: var(--chao); }
+.passo .ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--azulejo-claro); color: var(--azulejo); }
+.passo .ic svg { width: 18px; height: 18px; }
+.passo.fim .ic { background: var(--coral); color: #fff; }
+.passo.ini .ic { background: var(--verde); color: #fff; }
+.passo p { margin: 0; font-size: 14px; }
+.passo .meta { font-size: 12.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.aviso { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 12.5px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+.aviso.paralelepipedo { background: color-mix(in srgb, var(--ambar) 16%, transparent); color: var(--ambar); }
+.aviso.pedra { background: color-mix(in srgb, var(--pedra) 16%, transparent); color: var(--pedra); }
+.aviso.degrau { background: color-mix(in srgb, var(--perigo) 14%, transparent); color: var(--perigo); }
+.apoios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.apoios li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
+.apoios .ic-apoio { width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--verde) 15%, transparent); color: var(--verde); display: grid; place-items: center; }
+.apoios small { display: block; color: var(--tinta-2); }
+.vazio { color: var(--tinta-2); font-size: 13.5px; margin: 0; }
+.interdicao { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--chao); }
+.interdicao p { margin: 0; font-size: 13px; color: var(--tinta-2); }
+.interdicao.ligada { background: color-mix(in srgb, var(--perigo) 10%, var(--papel)); outline: 1.5px solid var(--perigo); }
+.lista-interd { display: flex; flex-wrap: wrap; gap: 6px; }
+.lista-interd button { border: 0; background: var(--perigo); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; }
+.sem-rota { padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--perigo) 10%, var(--papel)); color: var(--tinta); font-size: 14px; }
+.creditos { font-size: 11.5px; color: var(--tinta-2); }
+.mapa-wrap { position: relative; min-width: 0; }
+.mapa-wrap .mapa { position: absolute; inset: 0; }
+.legenda-mapa { position: absolute; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 500; background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; box-shadow: var(--sombra); display: grid; gap: 5px; font-size: 12px; }
+.legenda-mapa span { display: flex; align-items: center; gap: 8px; }
+.traco { width: 22px; height: 5px; border-radius: 3px; flex: none; }
+.camadas { position: absolute; right: 12px; top: 12px; z-index: 500; display: flex; background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; box-shadow: var(--sombra); font-size: 12.5px; }
+.camadas button { border: 0; background: transparent; padding: 7px 11px; cursor: pointer; }
+.camadas button[aria-pressed="true"] { background: var(--azulejo); color: var(--papel); font-weight: 600; }
+.aviso-mapa { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 600; background: var(--tinta); color: var(--papel); padding: 8px 14px; border-radius: 10px; font-size: 13px; max-width: calc(100% - 32px); box-shadow: var(--sombra); }
+.perto .mk-nome { display: inline; }
+.modo-interd .leaflet-container { cursor: crosshair; }
+
+/* Mapa (Leaflet) */
+.mapa { background: var(--agua); }
+.leaflet-container { font-family: var(--f-texto); background: var(--agua); }
+.leaflet-bar a { background: var(--papel); color: var(--tinta); border-color: var(--linha); }
+.leaflet-bar a:hover { background: var(--chao); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--papel) 85%, transparent) !important; color: var(--tinta-2); font-size: 10.5px; }
+.leaflet-control-attribution a { color: var(--azulejo); }
+.leaflet-tooltip.rotulo-rua { background: var(--tinta); color: var(--papel); border: 0; border-radius: 6px; font-size: 12px; padding: 3px 8px; box-shadow: none; }
+.leaflet-tooltip.rotulo-rua::before { display: none; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--papel); color: var(--tinta); }
+.leaflet-popup-content { margin: 12px 14px; font-size: 13.5px; }
+.pop-botoes { display: flex; gap: 6px; margin-top: 8px; }
+.pop-botoes button { border: 1px solid var(--linha); background: var(--papel); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; cursor: pointer; }
+.pop-botoes button:hover { border-color: var(--azulejo); color: var(--azulejo); }
+.mk { display: grid; place-items: center; }
+.mk-com-nome { display: flex; align-items: center; gap: 5px; }
+.mk-lugar { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--papel); border: 2px solid var(--azulejo); color: var(--azulejo); display: grid; place-items: center; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: transform .12s; }
+.mk:hover .mk-lugar { transform: scale(1.15); }
+.mk-pino { width: 38px; height: 38px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; border: 3px solid var(--papel); box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.mk-pino span { transform: rotate(45deg); color: #fff; display: grid; place-items: center; }
+.mk-pino.saida { background: var(--verde); }
+.mk-pino.chegada { background: var(--coral); }
+.mk-apoio { width: 26px; height: 26px; border-radius: 7px; background: var(--verde); color: #fff; border: 2px solid var(--papel); display: grid; place-items: center; box-shadow: 0 2px 5px rgba(0,0,0,.25); }
+.mk-apoio svg { width: 14px; height: 14px; }
+.mk-nome { display: none; font: 600 11.5px var(--f-texto); color: var(--tinta); white-space: nowrap; text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 3px var(--papel); }
+
+@media (max-width: 900px) {
+  .etapa1 { grid-template-columns: minmax(0, 1fr); }
+  .previa { position: static; order: -1; }
+  .previa .mapa { height: 300px; min-height: 0; }
+  .etapa2 { grid-template-columns: minmax(0, 1fr); grid-template-rows: 55vh auto; height: auto; }
+  .mapa-wrap { grid-row: 1; height: 55vh; }
+  .painel { grid-row: 2; border-right: 0; overflow: visible; }
+  .etapas li span.txt { display: none; }
+}
+@media (max-width: 520px) {
+  .perfis { grid-template-columns: minmax(0, 1fr); }
+  .perfil label { grid-template-columns: 30px minmax(0, 1fr); align-items: center; column-gap: 12px; }
+  .perfil label span { grid-column: 2; }
+  .perfil svg { grid-row: span 2; }
+  .numeros b { font-size: 19px; }
+  .legenda-mapa { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
 </head>
 <body>
-  <header class="topo">
-    <h1>Rota Patrimonial Acessível</h1>
-    <p class="aviso">Protótipo v0.1. Mapa simplificado do Bairro do Recife com valores de referência, ainda não conferidos em campo.</p>
-  </header>
+<header class="topo">
+  <div class="topo-inner lateral">
+    <div class="marca">
+      <svg class="marca-icone" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="var(--azulejo)"/>
+        <path d="M18 5 L31 18 L18 31 L5 18 Z" fill="none" stroke="var(--papel)" stroke-width="1.6" opacity=".55"/>
+        <path d="M10 25 C 14 21, 15 14, 21 13 S 26 9, 27 9" fill="none" stroke="var(--papel)" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="10" cy="25" r="3" fill="var(--papel)"/><circle cx="27" cy="9" r="3" fill="var(--papel)"/>
+      </svg>
+      <div><h1>Rota Patrimonial Acessível</h1><small>Centro histórico do Recife</small></div>
+    </div>
+    <ol class="etapas" aria-label="Etapas">
+      <li id="tag-1" aria-current="step"><span class="num">1</span><span class="txt">Seus dados</span></li>
+      <li id="tag-2"><span class="num">2</span><span class="txt">Sua rota</span></li>
+    </ol>
+  </div>
+</header>
 
-  <main>
-    <section aria-labelledby="titulo-busca" class="cartao">
-      <h2 id="titulo-busca">Planejar a rota</h2>
+<main>
+  <!-- ETAPA 1 -->
+  <section id="etapa1" class="etapa1 lateral" aria-labelledby="t-etapa1">
+    <div class="intro">
+      <h2 id="t-etapa1">Para onde você quer ir no Recife Antigo?</h2>
+      <p>Conte como você se desloca e escolha a saída e a chegada. A rota desvia de paralelepípedo e degraus conforme o seu perfil e mostra onde há apoio pelo caminho.</p>
+    </div>
 
-      <form id="form-rota" novalidate>
-        <fieldset>
-          <legend>1. Seu perfil</legend>
-          <div id="lista-perfis" class="opcoes"></div>
-        </fieldset>
+    <form id="form-rota" class="cartao" novalidate>
+      <fieldset>
+        <legend>Como você vai se deslocar?</legend>
+        <div class="perfis" id="perfis"></div>
+      </fieldset>
 
-        <fieldset>
-          <legend>2. Saída e chegada</legend>
-          <div class="campo">
-            <label for="saida">Ponto de saída</label>
-            <select id="saida" name="saida"></select>
-          </div>
-          <div class="campo">
-            <label for="chegada">Ponto de chegada</label>
-            <select id="chegada" name="chegada"></select>
-          </div>
-        </fieldset>
+      <fieldset>
+        <legend>Saída e chegada</legend>
+        <div class="trajeto">
+          <span class="pino saida" id="ic-saida"></span>
+          <div class="campo"><label for="saida">Saindo de</label><select id="saida" name="saida"></select></div>
+          <button type="button" class="trocar" id="trocar" aria-label="Trocar saída e chegada" title="Trocar saída e chegada">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>
+          </button>
+          <span class="linha-v" aria-hidden="true"></span><span></span>
+          <span class="pino chegada" id="ic-chegada"></span>
+          <div class="campo"><label for="chegada">Indo para</label><select id="chegada" name="chegada"></select></div>
+        </div>
+      </fieldset>
 
-        <details class="interdicoes">
-          <summary>Simular trecho interditado (demonstração)</summary>
-          <p class="dica">Na v0.1 a interdição é marcada no mapa antes do cálculo (RN05). Marque um trecho para simular uma obra ou evento.</p>
-          <div id="lista-interdicoes" class="opcoes"></div>
-        </details>
+      <fieldset>
+        <legend>Preferências</legend>
+        <div class="opcoes">
+          <label class="check"><input type="checkbox" id="evitar-avenidas"><span>Evitar avenidas movimentadas<small>Prefere ruas calmas, mesmo que a rota fique um pouco mais longa.</small></span></label>
+          <label class="check"><input type="checkbox" id="comparar" checked><span>Mostrar o caminho mais curto para comparar<small>Aparece tracejado no mapa, sem considerar o piso.</small></span></label>
+        </div>
+      </fieldset>
 
-        <button type="submit" id="botao-calcular">Calcular rota</button>
-        <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
-      </form>
-    </section>
+      <p class="erro" id="erro" role="alert"></p>
+      <button type="submit" class="botao" id="ver-rota">Ver minha rota
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
 
-    <section aria-labelledby="titulo-resultado" class="cartao">
-      <h2 id="titulo-resultado">Resultado</h2>
-      <div id="resultado" aria-live="polite">
-        <p class="vazio">Escolha o perfil, a saída e a chegada e clique em “Calcular rota”.</p>
+    <div class="previa cartao" aria-label="Prévia do mapa">
+      <div id="mapa-previa" class="mapa"></div>
+      <div class="previa-legenda">
+        <span><span class="bolinha" style="background:var(--verde);border-radius:50%"></span>Saída</span>
+        <span><span class="bolinha" style="background:var(--coral);border-radius:50%"></span>Chegada</span>
+        <span><span class="bolinha" style="background:var(--papel);border:2px solid var(--azulejo);border-radius:50%"></span>Outros lugares, com ícone do tipo (toque para escolher)</span>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section aria-labelledby="titulo-mapa" class="cartao">
-      <h2 id="titulo-mapa">Mapa de referência</h2>
-      <h3>Pontos</h3>
-      <div class="tabela-rolagem">
-        <table id="tabela-pontos">
-          <thead><tr><th scope="col">Ponto</th><th scope="col">Descrição</th><th scope="col">Ponto de apoio</th></tr></thead>
-          <tbody></tbody>
-        </table>
+  <!-- ETAPA 2 -->
+  <section id="etapa2" class="etapa2" aria-labelledby="t-etapa2" hidden>
+    <aside class="painel lateral">
+      <div class="painel-topo">
+        <button type="button" class="botao secundario" id="voltar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Alterar dados
+        </button>
+        <span class="chip" id="chip-perfil"></span>
       </div>
-      <h3>Trechos</h3>
-      <div class="tabela-rolagem">
-        <table id="tabela-trechos">
-          <thead><tr><th scope="col">Trecho</th><th scope="col">Liga</th><th scope="col">Distância</th><th scope="col">Piso</th><th scope="col">Rampa nas pontas</th></tr></thead>
-          <tbody></tbody>
-        </table>
+      <div class="titulo-rota">
+        <h2 id="t-etapa2"></h2>
       </div>
-      <h3>Penalidades por perfil</h3>
-      <div class="tabela-rolagem">
-        <table id="tabela-penalidades">
-          <thead><tr><th scope="col">Condição</th><th scope="col">Cadeirante</th><th scope="col">Carrinho de bebê</th><th scope="col">Idoso</th></tr></thead>
-          <tbody></tbody>
-        </table>
+      <div id="resultado"></div>
+      <p class="creditos">Ruas, pisos e pontos de apoio: © colaboradores do OpenStreetMap (dados de nov/2026). Penalidades por perfil são valores de referência da equipe e ainda precisam ser conferidos em campo.</p>
+    </aside>
+    <div class="mapa-wrap" id="mapa-wrap">
+      <div id="mapa-rota" class="mapa"></div>
+      <div class="camadas" role="group" aria-label="Estilo do mapa">
+        <button type="button" data-camada="ilustrado" aria-pressed="true">Ilustrado</button>
+        <button type="button" data-camada="osm" aria-pressed="false">OpenStreetMap</button>
       </div>
-    </section>
-  </main>
+      <div class="legenda-mapa" aria-label="Legenda">
+        <span><i class="traco" style="background:var(--rota)"></i>Rota acessível</span>
+        <span><i class="traco" id="leg-curto" style="background:repeating-linear-gradient(90deg,var(--tinta-2) 0 5px,transparent 5px 9px)"></i>Caminho mais curto</span>
+        <span><i class="traco" style="background:var(--pedra)"></i>Pedra / bloquete</span>
+        <span><i class="traco" style="background:var(--ambar)"></i>Paralelepípedo</span>
+        <span><i class="traco" style="background:var(--perigo)"></i>Degrau ou interditado</span>
+      </div>
+      <div class="aviso-mapa" id="aviso-mapa" hidden></div>
+    </div>
+  </section>
+</main>
 
-  <footer class="rodape">
-    <p>Fundamentos de Programação — AV2. <a href="./tests.html">Ver testes automáticos</a></p>
-  </footer>
-
-  <!-- Ordem importa: dados, depois regras, depois interface. -->
-  <script src="./mapa.js"></script>
-  <script src="./regras.js"></script>
-  <script src="./script.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="./app/ruas.js"></script>
+<script src="./app/base.js"></script>
+<script src="./app/lugares.js"></script>
+<script src="./app/motor.js"></script>
+<script src="./app/app.js"></script>
 </body>
 </html>
