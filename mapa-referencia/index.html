@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rota Patrimonial Acessível — v0.1</title>
+  <title>Rota Patrimonial Acessível — mapa de referência</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topo">
-    <h1>Rota Patrimonial Acessível</h1>
-    <p class="aviso">Protótipo v0.1. Mapa simplificado do Bairro do Recife com valores de referência, ainda não conferidos em campo.</p>
+    <h1>Rota Patrimonial Acessível — mapa de referência</h1>
+    <p class="aviso">Mapa simplificado do Bairro do Recife (E1 a E4), com valores de referência ainda não conferidos em campo. É nele que os critérios CA01 a CA12 são testados. <a href="../">Abrir o app com ruas reais</a>.</p>
   </header>
 
   <main>
@@ -32,6 +32,11 @@
             <label for="chegada">Ponto de chegada</label>
             <select id="chegada" name="chegada"></select>
           </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Ponto de apoio (v0.2)</legend>
+          <label class="opcao"><input type="checkbox" id="exigir-apoio" name="exigir-apoio"> Quero passar por um ponto de apoio</label>
         </fieldset>
 
         <details class="interdicoes">

@@ -7,6 +7,7 @@
  * diferentes (RN02), custo = distância + penalidades (RN03), degrau bloqueia
  * cadeirante (RN04), interdição bloqueia todos (RN05), menor custo (RN06),
  * distância real sem penalidade (RN07), alertas (RN08) e "sem rota" (RN09).
+ * Na v0.2 entrou a opção de passar por um ponto de apoio (RF08, RN10 a RN12).
  */
 
 const BLOQUEADO = "bloqueado";
@@ -317,6 +318,7 @@ function alertasDoTrecho(t, perfil) {
  *         { ok:true, encontrada:true, trechos, distancia, minutos, custo, resumo, curto }
  */
 function calcularRota(grafo, lugares, perfil, saida, chegada, opcoes) {
+  opcoes = opcoes || {};
   const erro = validarEntrada(perfil, saida, chegada, lugares);
   if (erro) return { ok: false, erro };
 
@@ -325,6 +327,7 @@ function calcularRota(grafo, lugares, perfil, saida, chegada, opcoes) {
 
   const rota = dijkstra(grafo, noO, noD, perfil, opcoes);
   if (!rota) {
+    // RN09 (e RN11: se nem a rota sem apoio existe, vale a RN09).
     return {
       ok: true,
       encontrada: false,
@@ -333,31 +336,99 @@ function calcularRota(grafo, lugares, perfil, saida, chegada, opcoes) {
     };
   }
 
-  const trechos = descreverTrecho(grafo, rota.passos);
+  // RF08, RN10 e RN11: passar por um ponto de apoio.
+  let passos1 = rota.passos, passos2 = null, custo = rota.custo, apoioUsado = null, aviso = "";
+  if (opcoes.exigirApoio) {
+    const apoios = opcoes.apoios || [];
+    const naRota = apoiosPerto(grafo, rota.passos, noO, o, d, apoios);
+    if (naRota.length) {
+      apoioUsado = naRota[0]; // a rota normal já passa por um apoio (como no CA12)
+    } else {
+      let melhor = null;
+      for (const a of apoios) {
+        if (a.no === undefined) a.no = encaixar(grafo, a.coord);
+        const ida = dijkstra(grafo, noO, a.no, perfil, opcoes);
+        if (!ida) continue;
+        const volta = dijkstra(grafo, a.no, noD, perfil, opcoes);
+        if (!volta) continue;
+        if (!melhor || ida.custo + volta.custo < melhor.custo) melhor = { custo: ida.custo + volta.custo, ida, volta, a };
+      }
+      if (melhor) {
+        passos1 = melhor.ida.passos;
+        passos2 = melhor.volta.passos;
+        custo = melhor.custo;
+        apoioUsado = melhor.a;
+      } else {
+        aviso = "Não existe rota com ponto de apoio para " + PERFIS[perfil].nome.toLowerCase() +
+          " entre esses pontos. Esta é a rota sem ponto de apoio.";
+      }
+    }
+  }
+
+  let trechos = descreverTrecho(grafo, passos1);
+  let parada = null;
+  if (passos2) {
+    const segunda = descreverTrecho(grafo, passos2);
+    if (segunda.length && trechos.length) {
+      const giro = ((segunda[0].rumoIni - trechos[trechos.length - 1].rumoFim + 540) % 360) - 180;
+      segunda[0].manobra = Math.abs(giro) < 30 ? "frente" : Math.abs(giro) > 150 ? "retorno" : giro > 0 ? "direita" : "esquerda";
+    }
+    parada = { apoio: apoioUsado, indice: trechos.length };
+    trechos = trechos.concat(segunda);
+  } else if (apoioUsado) {
+    parada = { apoio: apoioUsado, indice: -1 };
+  }
+
+  let metros;
+  if (trechos.length === 0) {
+    // Saída e chegada caem no mesmo ponto de rua (lugares vizinhos): um único passo a pé.
+    const comp = distancia(o.coord, d.coord);
+    trechos = [{ via: -1, nome: d.nome, temNome: true, piso: "regular", pontos: [o.coord, d.coord],
+      comp, rumoIni: rumo(o.coord, d.coord), rumoFim: rumo(o.coord, d.coord), manobra: "direto" }];
+    metros = comp;
+  } else {
+    metros = trechos.reduce((s, t) => s + t.comp, 0) +
+      distancia(o.coord, grafo.nos[noO]) + distancia(d.coord, grafo.nos[noD]);
+  }
   trechos.forEach((t) => { t.alertas = alertasDoTrecho(t, perfil); });
-  const metros = trechos.reduce((s, t) => s + t.comp, 0) +
-    distancia(o.coord, grafo.nos[noO]) + distancia(d.coord, grafo.nos[noD]);
 
   // Caminho mais curto sem olhar o piso, só para comparar.
   let curto = null;
   const r2 = dijkstra(grafo, noO, noD, perfil, { interditadas: opcoes.interditadas, semPenalidade: true });
   if (r2) {
     const t2 = descreverTrecho(grafo, r2.passos);
-    const m2 = t2.reduce((s, t) => s + t.comp, 0) +
-      distancia(o.coord, grafo.nos[noO]) + distancia(d.coord, grafo.nos[noD]);
+    const m2 = t2.length ? t2.reduce((s, t) => s + t.comp, 0) +
+      distancia(o.coord, grafo.nos[noO]) + distancia(d.coord, grafo.nos[noD]) : metros;
     curto = { trechos: t2, distancia: m2, resumo: resumoPiso(t2) };
   }
 
-  return {
+  const resultado = {
     ok: true,
     encontrada: true,
     trechos,
     distancia: metros,
     minutos: Math.max(1, Math.round(metros / PERFIS[perfil].velocidade / 60)),
-    custo: rota.custo,
+    custo,
     resumo: resumoPiso(trechos),
     curto
   };
+  // RN12: sem a opção, o resultado não ganha campos novos.
+  if (opcoes.exigirApoio) {
+    resultado.exigiuApoio = true;
+    resultado.apoioUsado = apoioUsado;
+    resultado.parada = parada;
+    resultado.aviso = aviso;
+  }
+  return resultado;
+}
+
+// Raio, em metros, para considerar que a rota "passa" por um ponto de apoio.
+const RAIO_APOIO = 60;
+
+// Apoios a até RAIO_APOIO metros da rota, da saída ou da chegada (RN10: saída e chegada contam).
+function apoiosPerto(grafo, passos, noO, o, d, apoios) {
+  const pts = [o.coord, d.coord, grafo.nos[noO]].concat(passos.map((p) => grafo.nos[p.para]));
+  return apoios.filter((a) => pts.some((p) => distancia(p, a.coord) <= RAIO_APOIO));
 }
 
 function formatarDistancia(m) {

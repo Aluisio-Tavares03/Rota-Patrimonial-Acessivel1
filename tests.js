@@ -131,3 +131,44 @@ registrar("SENTIDO", "Trechos valem nos dois sentidos: cadeirante, E4 para E1",
 
 registrar("MAPA", "Interditar no teste não altera o mapa original",
   false, MAPA_REFERENCIA.trechos[0].interditado);
+
+// ---------- v0.2: passar por um ponto de apoio (RF08, RN10 a RN12) ----------
+
+function resumoApoio(r) {
+  const base = resumoRota(r);
+  if (r.ok && r.encontrada) base.aviso = r.aviso || "";
+  return base;
+}
+const comApoio = { exigirApoio: true };
+const mapaT5Interditado = mapaComInterdicoes(MAPA_REFERENCIA, ["T5"]);
+
+registrar("CA09", "Cadeirante, E3 para E4, sem a opção de apoio",
+  { rota: "E3 → E4", trechos: "T4", distancia: "100 m", alertas: [], apoios: [] },
+  resumoRota(calcularRota("cadeirante", "E3", "E4", mapa)));
+
+registrar("CA10", "Cadeirante, E3 para E4, com a opção de apoio",
+  { rota: "E3 → E2 → E4", trechos: "T5, T2", distancia: "180 m", alertas: ["T2: paralelepípedo"], apoios: ["E2"], aviso: "" },
+  resumoApoio(calcularRota("cadeirante", "E3", "E4", mapa, comApoio)));
+
+registrar("CA11", "T5 interditado, cadeirante, E3 para E4, com a opção: aviso e rota sem apoio",
+  { rota: "E3 → E4", trechos: "T4", distancia: "100 m", alertas: [], apoios: [],
+    aviso: "Não existe rota com ponto de apoio para o perfil Cadeirante entre esses pontos. Esta é a rota sem ponto de apoio." },
+  resumoApoio(calcularRota("cadeirante", "E3", "E4", mapaT5Interditado, comApoio)));
+
+registrar("CA12", "Idoso, E1 para E4, com a opção: mesma rota do CA04",
+  { rota: "E1 → E2 → E4", trechos: "T1, T2", distancia: "200 m", alertas: ["T2: paralelepípedo"], apoios: ["E2"], aviso: "" },
+  resumoApoio(calcularRota("idoso", "E1", "E4", mapa, comApoio)));
+
+registrar("RN11b", "Com a opção, mas sem nenhuma rota possível, vale a RN09 (T1 interditado, cadeirante)",
+  { semRota: "Não existe rota acessível conhecida para o perfil Cadeirante entre esses pontos." },
+  resumoRota(calcularRota("cadeirante", "E1", "E4", mapaT1Interditado, comApoio)));
+
+// RN12: com a opção desmarcada, o resultado é idêntico ao da v0.1 em todos os pares e perfis.
+let iguais = 0, totalPares = 0;
+for (const p of Object.keys(PERFIS)) for (const s of Object.keys(PONTOS)) for (const c of Object.keys(PONTOS)) {
+  if (s === c) continue;
+  totalPares++;
+  if (JSON.stringify(calcularRota(p, s, c, mapa, { exigirApoio: false })) === JSON.stringify(calcularRota(p, s, c, mapa))) iguais++;
+}
+registrar("RN12", "Opção desmarcada dá o mesmo resultado da v0.1 (todos os perfis e pares)",
+  totalPares, iguais);

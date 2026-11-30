@@ -1,4 +1,61 @@
-# Testes da v0.1 — Rota Patrimonial Acessível
+# Testes — Rota Patrimonial Acessível
+
+Este arquivo tem duas partes: os testes da v0.2 (logo abaixo) e, mais embaixo, o registro original da v0.1, que fica como estava.
+
+## Testes da v0.2
+
+### Como os resultados foram obtidos
+
+- **Execução automatizada (30/11/2026):** `tests.html`, `tests-app.html` e os passos de tela foram executados por um script no navegador Chromium (Playwright). A coluna "Observado" registra o que esse script leu.
+- **Execução manual pela equipe:** cada responsável repete os passos, salva um print em `evidencias/` (por exemplo `evidencias/M09.png`), preenche o próprio nome e troca o texto entre colchetes pela data e pelo resultado, com um commit no próprio nome.
+
+### Testes automáticos
+
+| Página | O que cobre | Resultado (30/11/2026) |
+|---|---|---|
+| `tests.html` | Mapa de referência (E1 a E4): os 21 testes da v0.1, que continuam valendo, mais CA09, CA10, CA11, CA12, RN11b e RN12. | **27 de 27 aprovados** |
+| `tests-app.html` | App com ruas reais: A01 a A13. | **13 de 13 aprovados** |
+
+| Teste | O que verifica | Esperado | Observado |
+|---|---|---|---|
+| CA09 | Cadeirante, E3 → E4, sem a opção | E3 → E4 (T4), 100 m, sem apoio | Igual ao esperado |
+| CA10 | Cadeirante, E3 → E4, com a opção | E3 → E2 → E4 (T5, T2), 180 m, alerta de paralelepípedo em T2, apoio em E2 | Igual ao esperado |
+| CA11 | T5 interditado, cadeirante, E3 → E4, com a opção (exceção) | Aviso de que não há rota com apoio e rota E3 → E4, 100 m | Igual ao esperado |
+| CA12 | Idoso, E1 → E4, com a opção | E1 → E2 → E4, 200 m (igual ao CA04) | Igual ao esperado |
+| RN11b | Com a opção, quando nem a rota sem apoio existe | Vale a RN09 (sem rota) | Igual ao esperado |
+| RN12 | Todos os pares e perfis, sem a opção | Resultado igual ao da v0.1 | Igual em todos os pares |
+| A01, A02 | App: sem perfil escolhido; saída igual à chegada | Mensagens de erro da RN01 e RN02 | Igual ao esperado |
+| A03 | App: todas as 1.140 combinações de perfil, saída e chegada | Todas encontram rota | 1.140 de 1.140 |
+| A04 | App: rotas de cadeirante | Nenhuma passa por degrau | Nenhuma |
+| A05 | App: lista de passos | Nunca vazia | Nunca vazia |
+| A06 | App: Av. Marquês de Olinda interditada | A rota não usa a avenida (RN05) | Igual ao esperado |
+| A07 | App: ruas em volta da Igreja de São Pedro interditadas | Mensagem de que não existe rota (RN09) | Igual ao esperado |
+| A08 | App: Praça da República → Teatro de Santa Isabel | 1 passo, "siga a pé até..." | Igual ao esperado |
+| A09, A10 | App: cadeirante, Madre de Deus → Rua da Moeda, sem e com a opção | Sem a opção não passa por apoio; com a opção passa, e continua sem degrau (RF08, RN10) | Com a opção, passa pela Caixa Cultural Recife, sem degrau |
+| A11 | App: rota que já passa por um apoio, com a opção | Rota igual à sem a opção | Igual ao esperado |
+| A12 | App: ruas a até 200 m de todos os apoios interditadas; idoso, São Pedro → Penha, com a opção (exceção) | Aviso da RN11 e rota sem apoio | Igual ao esperado |
+| A13 | App: todos os pares, opção desmarcada | Resultado igual ao de antes da opção existir (RN12) | Igual em todos os pares |
+
+Para repetir: abra `tests.html` e `tests-app.html` no navegador e confira o placar no topo.
+
+### Testes manuais da v0.2
+
+M01 a M08 são os mesmos passos da v0.1 (tabela mais abaixo), agora feitos na página `mapa-referencia/index.html`, com "Quero passar por um ponto de apoio" **desmarcado**. M09 a M14 são novos.
+
+| Teste | Página | Entrada ou ação | Resultado esperado | Observado (execução automatizada, 30/11/2026) | Manual (equipe) |
+|---|---|---|---|---|---|
+| M01 a M08 (CA01 a CA08) | `mapa-referencia/` | Repetir os passos da v0.1 com a opção de apoio desmarcada. | Os mesmos resultados da v0.1. | Mesmos resultados da v0.1 (CA01 a CA08 aprovados no `tests.html`). | Responsável: [nome]. [data, resultado e print] |
+| M09 (CA09) | `mapa-referencia/` | Cadeirante, E3 → E4, opção desmarcada. Calcular. | E3 → E4 (T4), 100 m, sem pontos de apoio. | E3 → E4, 100 m, sem pontos de apoio. | Responsável: [nome]. [data, resultado e print] |
+| M10 (CA10) | `mapa-referencia/` | Cadeirante, E3 → E4, marcar "Quero passar por um ponto de apoio". Calcular. | E3 → E2 → E4 (T5, T2), 180 m, alerta de paralelepípedo em T2, apoio em E2. | E3 → E2 → E4, 180 m, alerta de paralelepípedo em T2, apoio em E2. | Responsável: [nome]. [data, resultado e print] |
+| M11 (CA11, exceção) | `mapa-referencia/` | Marcar T5 interditado. Cadeirante, E3 → E4, com a opção. Calcular. | Aviso de que não há rota com ponto de apoio, seguido da rota E3 → E4, 100 m. | "Não existe rota com ponto de apoio para o perfil Cadeirante entre esses pontos. Esta é a rota sem ponto de apoio." e rota E3 → E4, 100 m. | Responsável: [nome]. [data, resultado e print] |
+| M12 (CA12) | `mapa-referencia/` | Idoso, E1 → E4, com a opção. Calcular. | E1 → E2 → E4, 200 m, igual ao CA04. | E1 → E2 → E4, 200 m, alerta de paralelepípedo em T2, apoio em E2. | Responsável: [nome]. [data, resultado e print] |
+| M13 (RF08) | app (`index.html`) | Cadeirante, saída Igreja da Madre de Deus, chegada Rua da Moeda, marcar "Quero passar por um ponto de apoio". Ver rota. | A rota passa por um ponto de apoio e a tela diz qual. | "Esta rota passa por Caixa Cultural Recife, como você pediu", 795 m, com o desvio em relação à rota sem apoio. | Responsável: [nome]. [data, resultado e print] |
+| M14 (passos) | app (`index.html`) | Qualquer perfil, saída Praça da República, chegada Teatro de Santa Isabel. Ver rota. | Um passo dizendo para seguir a pé até o teatro. | "Siga a pé de Praça da República até Teatro de Santa Isabel, que fica bem perto", 90 m. | Responsável: [nome]. [data, resultado e print] |
+
+---
+
+# Registro da v0.1
+
 
 Há dois tipos de teste:
 
@@ -40,7 +97,7 @@ Para repetir: abra `tests.html` no navegador e confira o placar no topo.
 
 ## Testes manuais da interface
 
-Antes de cada teste: abra `index.html` (ou recarregue a página) e deixe "Simular trecho interditado" sem nenhum trecho marcado, a não ser que o passo peça.
+Antes de cada teste: abra `index.html` (na v0.2, `mapa-referencia/index.html`) (ou recarregue a página) e deixe "Simular trecho interditado" sem nenhum trecho marcado, a não ser que o passo peça.
 
 | Teste | Entrada ou ação | Resultado esperado | Observado (execução automatizada, 19/11/2026) | Manual (equipe) |
 |---|---|---|---|---|

@@ -1,5 +1,6 @@
 /*
- * regras.js — Regras de negócio da v0.1 (RN01 a RN09).
+ * regras.js — Regras de negócio do mapa de referência (RN01 a RN12).
+ * A v0.2 acrescentou a opção de passar por um ponto de apoio (RF08, RN10 a RN12).
  *
  * Nenhuma função deste arquivo acessa a página (DOM). Todas recebem
  * dados por parâmetro e devolvem um resultado, para que possam ser
@@ -114,8 +115,13 @@ function alertasDoTrecho(trecho) {
  *  - { ok: true, encontrada: false, mensagem: "..." } quando não há rota (RN09);
  *  - { ok: true, encontrada: true, pontos, trechos, custoTotal,
  *      distanciaTotal, apoios } quando há rota.
+ *
+ * v0.2: o parâmetro opcional "opcoes" aceita { exigirApoio: true } (RF08).
+ * Nesse caso o resultado também traz "exigiuApoio" e "aviso" (RN10, RN11).
+ * Sem esse parâmetro, ou com exigirApoio falso, o resultado é exatamente
+ * o da v0.1 (RN12).
  */
-function calcularRota(perfil, saida, chegada, mapa) {
+function calcularRota(perfil, saida, chegada, mapa, opcoes) {
   const perfilOk = validarPerfil(perfil);
   if (!perfilOk.valido) return { ok: false, erro: perfilOk.mensagem };
 
@@ -133,8 +139,24 @@ function calcularRota(perfil, saida, chegada, mapa) {
     };
   }
 
+  // RN10: com a opção marcada, só valem os caminhos que passam por
+  // pelo menos um ponto de apoio (saída e chegada contam).
+  // RN11: se nenhum caminho passa por apoio, fica a rota da v0.1 com aviso.
+  const exigirApoio = !!(opcoes && opcoes.exigirApoio);
+  let candidatos = caminhos;
+  let aviso = "";
+  if (exigirApoio) {
+    const comApoio = caminhos.filter((c) => c.pontos.some((p) => mapa.pontos[p].apoio));
+    if (comApoio.length > 0) {
+      candidatos = comApoio;
+    } else {
+      aviso = "Não existe rota com ponto de apoio para o perfil " + PERFIS[perfil] +
+        " entre esses pontos. Esta é a rota sem ponto de apoio.";
+    }
+  }
+
   let melhor = null;
-  for (const caminho of caminhos) {
+  for (const caminho of candidatos) {
     // RN03: custo total é a soma dos custos dos trechos.
     let custo = 0;
     // RN07: distância é a soma das distâncias reais, sem penalidades.
@@ -172,7 +194,7 @@ function calcularRota(perfil, saida, chegada, mapa) {
     .filter((p) => mapa.pontos[p].apoio)
     .map((p) => ({ ponto: p, descricao: mapa.pontos[p].apoio }));
 
-  return {
+  const resultado = {
     ok: true,
     encontrada: true,
     pontos: melhor.pontos,
@@ -181,6 +203,11 @@ function calcularRota(perfil, saida, chegada, mapa) {
     distanciaTotal: melhor.distanciaTotal,
     apoios: apoios
   };
+  if (exigirApoio) {
+    resultado.exigiuApoio = true;
+    resultado.aviso = aviso;
+  }
+  return resultado;
 }
 
 // RNF02: distâncias em metros, como números inteiros.

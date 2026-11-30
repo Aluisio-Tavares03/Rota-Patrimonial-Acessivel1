@@ -1,5 +1,5 @@
 /*
- * script.js — Interface da v0.1.
+ * script.js — Interface da página do mapa de referência.
  *
  * Este arquivo só lê o formulário, chama as funções de regras.js e
  * mostra o retorno na página. Nenhuma regra de negócio fica aqui.
@@ -101,8 +101,17 @@ function mostrarResultado(perfil, interditados, resultado) {
   const resumo = document.createElement("p");
   resumo.className = "resumo-pedido";
   resumo.textContent = "Perfil: " + PERFIS[perfil] +
+    (resultado.exigiuApoio ? " · Passando por ponto de apoio" : "") +
     (interditados.length ? " · Trechos interditados: " + interditados.join(", ") : "");
   elResultado.appendChild(resumo);
+
+  // RN11: aviso quando não existe rota com ponto de apoio.
+  if (resultado.aviso) {
+    const aviso = document.createElement("p");
+    aviso.className = "sem-rota";
+    aviso.textContent = resultado.aviso;
+    elResultado.appendChild(aviso);
+  }
 
   if (!resultado.encontrada) {
     const aviso = document.createElement("p");
@@ -157,7 +166,8 @@ elForm.addEventListener("submit", function (evento) {
   const perfil = lerPerfilEscolhido();
   const interditados = lerInterdicoes();
   const mapa = mapaComInterdicoes(MAPA_REFERENCIA, interditados);
-  const resultado = calcularRota(perfil, elSaida.value, elChegada.value, mapa);
+  const exigirApoio = document.getElementById("exigir-apoio").checked;
+  const resultado = calcularRota(perfil, elSaida.value, elChegada.value, mapa, { exigirApoio: exigirApoio });
 
   // Entrada inválida: mostra a orientação e mantém o resultado anterior.
   if (!resultado.ok) {

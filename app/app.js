@@ -13,6 +13,7 @@
     chegada: "madre",
     evitarAvenidas: false,
     comparar: true,
+    exigirApoio: false,
     interditadas: [],
     modoInterdicao: false,
     camada: "ilustrado",
@@ -107,6 +108,7 @@
     estado.chegada = elChegada.value;
     estado.evitarAvenidas = $("#evitar-avenidas").checked;
     estado.comparar = $("#comparar").checked;
+    estado.exigirApoio = $("#passar-apoio").checked;
   }
 
   $("#trocar").addEventListener("click", () => {
@@ -304,7 +306,8 @@
 
   function calcularEDesenhar(enquadrar) {
     const r = calcularRota(grafo, LUGARES, estado.perfil, estado.saida, estado.chegada, {
-      interditadas: estado.interditadas, evitarAvenidas: estado.evitarAvenidas
+      interditadas: estado.interditadas, evitarAvenidas: estado.evitarAvenidas,
+      exigirApoio: estado.exigirApoio, apoios: APOIOS
     });
     estado.resultado = r;
     desenharRota(r, enquadrar);
@@ -370,7 +373,7 @@
 
   function apoiosNaRota(r) {
     const pts = r.trechos.flatMap((t) => t.pontos);
-    return APOIOS.filter((a) => pts.some((p) => distancia(p, a.coord) < 120));
+    return APOIOS.filter((a) => a === r.apoioUsado || pts.some((p) => distancia(p, a.coord) < 120));
   }
 
   function prep(nome) {
@@ -380,6 +383,7 @@
     const em = prep(t.nome) + t.nome;
     switch (t.manobra) {
       case "inicio": return "Saia de " + LUGARES[estado.saida].nome + " seguindo " + em;
+      case "direto": return "Siga a pé de " + LUGARES[estado.saida].nome + " até " + LUGARES[estado.chegada].nome + ", que fica bem perto";
       case "frente": return "Continue em frente " + em;
       case "direita": return "Vire à direita " + em;
       case "direita-forte": return "Faça uma curva fechada à direita " + em;
@@ -402,6 +406,22 @@
       el.innerHTML = '<div class="sem-rota" role="status"><strong>Sem rota acessível.</strong><br>' + r.mensagem + "</div>";
       el.appendChild(blocoInterdicao());
       return;
+    }
+
+    // RF08 / RN11: situação do pedido de ponto de apoio.
+    if (r.exigiuApoio) {
+      const caixa = document.createElement("div");
+      if (r.aviso) {
+        caixa.className = "sem-rota";
+        caixa.setAttribute("role", "status");
+        caixa.innerHTML = "<strong>Sem rota com ponto de apoio.</strong><br>" + r.aviso;
+      } else {
+        caixa.className = "apoio-pedido";
+        caixa.innerHTML = '<span class="ic-apoio">' + svgTema(r.apoioUsado.tema, 16) + "</span><span>Esta rota passa por <strong>" +
+          r.apoioUsado.nome + "</strong>" + (r.parada && r.parada.indice >= 0 ? ", como você pediu." : ", que já ficava no caminho.") +
+          "<small>" + r.apoioUsado.detalhe + "</small></span>";
+      }
+      el.appendChild(caixa);
     }
 
     const alertas = r.trechos.filter((t) => t.alertas.length).length;
@@ -431,7 +451,10 @@
       const comp = document.createElement("p");
       comp.className = "comparacao";
       const ruins = r.curto.resumo.metros.paralelepipedo + r.curto.resumo.metros.pedra;
-      if (dif < 3) {
+      if (r.parada && r.parada.indice >= 0) {
+        comp.innerHTML = "<strong>Desvio de " + formatarDistancia(Math.max(0, dif)) + " para passar por " + r.apoioUsado.nome +
+          ".</strong> Sem a parada, o caminho mais curto teria " + formatarDistancia(r.curto.distancia) + ".";
+      } else if (dif < 3) {
         comp.innerHTML = "<strong>Esta já é a rota mais curta.</strong> Não foi preciso fazer desvio para o seu perfil.";
       } else {
         const motivo = [];
@@ -451,6 +474,13 @@
     const ol = document.createElement("ol");
     ol.className = "passos";
     r.trechos.forEach((t, i) => {
+      if (r.parada && r.parada.indice === i) {
+        const pa = document.createElement("li");
+        pa.className = "passo parada";
+        pa.innerHTML = '<span class="ic">' + svgTema(r.apoioUsado.tema, 18) + "</span><div><p>Parada: <strong>" + r.apoioUsado.nome +
+          '</strong></p><span class="meta">' + r.apoioUsado.detalhe + "</span></div>";
+        ol.appendChild(pa);
+      }
       const li = document.createElement("li");
       li.className = "passo" + (i === 0 ? " ini" : "");
       li.tabIndex = 0;

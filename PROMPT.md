@@ -62,3 +62,18 @@ Implemente `tests.html` + `tests.js` (JavaScript puro, reutilizando as funções
 `index.html`, `styles.css`, `mapa.js`, `regras.js`, `script.js`, `tests.html`, `tests.js`, `README.md`, `TESTES.md`.
 
 **Não implemente a v0.2 e não trate geração de código como comprovação de funcionamento.**
+
+---
+
+## v0.2 — pedidos feitos à IA
+
+A v0.2 não saiu de um prompt único. Ela foi feita em etapas, com pedidos curtos da equipe, sempre conferidos no navegador e nos testes antes do pedido seguinte. Os pedidos, na ordem:
+
+1. Transformar o site em duas etapas: na primeira a pessoa coloca as informações; na segunda aparece a rota. Usar um mapa com as ruas do centro do Recife, mostrando a rota desenhada como num app de mapas, e deixar o visual mais bonito.
+2. Colocar ícones temáticos (igreja, teatro, museu, praça...) no lugar de onde a pessoa sai e, depois, em todos os pontos do mapa.
+3. Implementar a proposta da seção 10.4 da documentação: a opção "Quero passar por um ponto de apoio", com as regras RF08 e RN10 a RN12, mantendo as regras RN01 a RN09 e os critérios CA01 a CA08 da v0.1. Manter a página do mapa de referência (E1 a E4) para conferir CA09 a CA12.
+4. Corrigir a lista de passos vazia entre Praça da República e Teatro de Santa Isabel.
+5. Escrever os testes automáticos da opção nova e do caso de exceção (nenhuma rota com ponto de apoio possível).
+
+O que foi aceito, corrigido e descartado está na seção 11.6 da documentação. Os resultados dos testes estão no `TESTES.md`.
+

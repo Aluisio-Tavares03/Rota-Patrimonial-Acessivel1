@@ -1,12 +1,12 @@
 # Rota Patrimonial Acessível
 
-**Documentação final da AV2: definições, planejamento e implementação da v0.1**
+**Documentação final da AV2: definições, planejamento e implementação da v0.1 e da v0.2**
 
 - **Disciplina:** Fundamentos de Programação
-- **Etapas de referência:** 17/11 — definições e planejamento (Entrega 1); apresentação integrada com a demonstração da v0.1 (Entrega 2)
+- **Etapas de referência:** 17/11 — definições e planejamento (Entrega 1); apresentação integrada com a demonstração da v0.1 (Entrega 2); 01/12 — v0.2 e fechamento (Entrega 3)
 - **Equipe (Lente 2):** Aluisio Tavares, Eric Guzik, Felipe Jansen, João Pohlmann e Luiz Targino
 
-> **Nota sobre o escopo:** As seções 1 a 9 são as definições e o planejamento da Entrega 1, com os ajustes registrados na seção 10.2. A seção 10 traz a Entrega 2: o que entrou na v0.1, o que ficou de fora, o registro dos testes, a proposta de v0.2 e as contribuições. O mapa usado nas regras é simplificado e serve apenas para o protótipo: distâncias e condições dos trechos foram definidas pela equipe como referência e ainda precisam ser conferidas em campo.
+> **Nota sobre o escopo:** As seções 1 a 9 são as definições e o planejamento da Entrega 1, com os ajustes registrados na seção 10.2. A seção 10 traz a Entrega 2: o que entrou na v0.1, o que ficou de fora, o registro dos testes, a proposta de v0.2 e as contribuições. A seção 11 traz a Entrega 3: a v0.2 implementada, os testes e o registro do uso de IA. O mapa usado nas regras é simplificado e serve apenas para o protótipo: distâncias e condições dos trechos foram definidas pela equipe como referência e ainda precisam ser conferidas em campo.
 
 ---
 
@@ -197,7 +197,7 @@ Cada integrante registra o que fez de verdade e como conferiu.
 3. Dentro da pasta, dê dois cliques em `index.html`. Ele abre no navegador (Chrome, Firefox ou Edge) e já funciona, sem instalar nada e sem internet.
 4. Para ver os testes automáticos, abra `tests.html` na mesma pasta. O placar no topo mostra quantos foram aprovados.
 
-- **Prompt usado com a IA:** [`PROMPT.md`](./PROMPT.md)
+- **Prompt usado com a IA:** [`PROMPT.md`](../PROMPT.md)
 
 ### 10.1 O que entrou no escopo da v0.1
 
@@ -261,7 +261,7 @@ Na v0.2, os testes da v0.1 (CA01 a CA08) devem ser executados de novo, com a op�
 
 ### 10.5 Registro dos testes
 
-O roteiro completo, com os passos para repetir, está em [`TESTES.md`](./TESTES.md). Os testes automáticos estão em `tests.html`.
+O roteiro completo, com os passos para repetir, está em [`TESTES.md`](../TESTES.md). Os testes automáticos estão em `tests.html`.
 
 **Como os resultados abaixo foram obtidos.** Em 19/11/2026, `tests.html` e os passos de interface foram executados por um script automatizado no navegador (Chromium), que clicou nos campos e leu o texto da tela. Placar dos testes automáticos: **21 de 21 aprovados**. Na execução manual, cada responsável repete os passos, salva um print na pasta `evidencias/` e registra o resultado no `TESTES.md`.
 
@@ -280,7 +280,7 @@ Além dos critérios, `tests.html` verifica os custos de trecho (RN03), o bloque
 
 ### 10.6 Relação entre documentação, prompt e código
 
-O prompt ([`PROMPT.md`](./PROMPT.md)) foi escrito a partir desta documentação, no formato do exemplo da Cafeteria: usa o mesmo usuário, o mapa das seções 5.1 e 5.2, as regras RN01 a RN09 e os critérios CA01 a CA08, e acrescenta as orientações técnicas de página estática (arquivos separados, caminhos relativos, regras sem acesso à página). O código gerado com apoio de IA foi conferido contra os critérios da seção 6, e as decisões tomadas durante a implementação estão na seção 10.2.
+O prompt ([`PROMPT.md`](../PROMPT.md)) foi escrito a partir desta documentação, no formato do exemplo da Cafeteria: usa o mesmo usuário, o mapa das seções 5.1 e 5.2, as regras RN01 a RN09 e os critérios CA01 a CA08, e acrescenta as orientações técnicas de página estática (arquivos separados, caminhos relativos, regras sem acesso à página). O código gerado com apoio de IA foi conferido contra os critérios da seção 6, e as decisões tomadas durante a implementação estão na seção 10.2.
 
 ### 10.7 Tarefas e quadro de contribuições da Entrega 2
 
@@ -301,3 +301,118 @@ O link de cada integrante mostra os commits feitos por ele no repositório. Cada
 | Felipe Jansen<br>@fjes-sys | **T11 (saída e mensagens):** Revisei a parte de saída: `mostrarResultado` em `script.js` e `alertasDoTrecho` e `formatarDistancia` em `regras.js`, com a mensagem de quando não existe rota. | https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/commits?author=fjes-sys | Conferi se o resultado mostra tudo o que pedem RF06, RNF02 e RNF03, se os alertas seguem a RN08 (M04 e M05) e se a mensagem sem rota segue a RN09 (M06). |
 | João Pohlmann<br>@jfpbcs-maker | **T12 (mapa e testes automáticos):** Conferi o `mapa.js` contra as tabelas das seções 5.1 e 5.2 (pontos, trechos, piso, rampa e penalidades) e rodei o `tests.html`. | https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/commits?author=jfpbcs-maker | Comparei cada trecho e cada penalidade com a documentação e confirmei os testes RN03 a RN06, incluindo o desempate no mapa de teste. |
 | Luiz Targino<br>@LuizTargino01 | **T10 (cálculo da rota):** Revisei o cálculo: `calcularCustoTrecho`, `listarCaminhos` e `calcularRota` em `regras.js`. Executei os testes manuais M02 a M06. | https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/commits?author=LuizTargino01 | Refiz à mão o custo das rotas de CA02 a CA06 e conferi se a rota escolhida na tela é a de menor custo, com desempate pela menor distância. |
+
+---
+
+## 11. Entrega 3: v0.2 e fechamento
+
+### Links de referência
+
+- **Solução publicada (v0.2):** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/
+- **Mapa de referência (E1 a E4, usado nos critérios CA01 a CA12):** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/mapa-referencia/
+- **Testes automáticos do mapa de referência:** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/tests.html
+- **Testes automáticos do app com ruas reais:** https://aluisio-tavares03.github.io/Rota-Patrimonial-Acessivel1/tests-app.html
+- **Versões no repositório:** tag `v0.1` (preservada) e tag `v0.2`.
+- **Como executar, dependências e dados:** [`README.md`](../README.md). **Roteiro e registro dos testes:** [`TESTES.md`](../TESTES.md).
+
+### 11.1 O que mudou e por quê
+
+A apresentação da v0.1 mostrou dois limites. O primeiro é o da seção 10.4: quem precisa de banheiro ou de uma pausa não tinha como pedir uma rota que passasse por um ponto de apoio. O segundo é que o resultado em texto, com quatro pontos fictícios, não deixava claro por onde a pessoa iria andar. A v0.2 trata os dois:
+
+1. **Melhoria principal: passar por um ponto de apoio (RF08, RN10 a RN12).** É a proposta da seção 10.4, implementada como foi descrita. A opção aparece no mapa de referência e no app com ruas reais.
+2. **Mapa real.** O app passou a usar as ruas do Bairro do Recife, Santo Antônio e São José (OpenStreetMap), com 20 lugares de saída e chegada e 4 pontos de apoio reais. A rota aparece desenhada no mapa, com o passo a passo ("vire à direita na..."), o tempo estimado e a barra com o tipo de piso.
+3. **Duas etapas na tela.** Etapa 1: seus dados, com prévia no mapa. Etapa 2: sua rota.
+4. **O mapa de referência continua.** A página da v0.1 foi mantida em `mapa-referencia/`, com a opção nova. Ela é usada para conferir os critérios CA01 a CA12 com os valores das seções 5.1 e 5.2, que são fáceis de refazer à mão.
+
+O mapa real não era obrigatório. A equipe escolheu fazer porque a história de usuário fala de "saber antes de sair por onde ir", e uma lista de trechos E1 a E4 não mostra isso.
+
+### 11.2 Requisitos, regras e critérios na v0.2
+
+| Item | Situação na v0.2 | O que mudou |
+|---|---|---|
+| RF01, RF02 | Alterado | Além de E1 a E4 (mapa de referência), o app tem 20 lugares reais. Dá para escolher pela lista ou tocando no mapa. |
+| RF03, RF04 | Alterado | Mesma lógica de custo e bloqueio, agora aplicada a cada pedaço de rua. A penalidade passou a ser proporcional ao tamanho do trecho (seção 11.4, D9). |
+| RF05 | Alterado | No app, a rota de menor custo é calculada pelo algoritmo de Dijkstra. No mapa de referência, continua a busca em todos os caminhos. |
+| RF06 | Alterado | O resultado também aparece desenhado no mapa, com passo a passo, tempo estimado e tipo de piso. |
+| RF07 | Sem mudança | Mesma mensagem de quando não existe rota acessível. |
+| RF08 | Novo | Opção "Quero passar por um ponto de apoio". |
+| RN01, RN02 | Sem mudança | Mesmas mensagens de perfil inválido e de saída igual à chegada. |
+| RN03 | Alterado | No app, a penalidade multiplica a distância do trecho (por exemplo, paralelepípedo para cadeirante soma 3 vezes a distância). Em 100 m dá o mesmo +300 da tabela da seção 5.2. |
+| RN04, RN05 | Sem mudança | Degrau continua bloqueado para cadeirante. A interdição continua bloqueando para todos; no app, é feita tocando na rua. |
+| RN06 | Alterado | Dijkstra no app. O desempate por distância continua no mapa de referência. |
+| RN07, RN08, RN09 | Sem mudança | Distância sem penalidades, alertas de piso e degrau e mensagem sem rota. |
+| RN10 | Novo | Com a opção marcada, só valem rotas que passam por pelo menos um ponto de apoio (saída e chegada contam). No app, o apoio conta quando a rota passa a até 60 m dele. |
+| RN11 | Novo | Se nenhuma rota com apoio for possível, a tela avisa e mostra a rota sem apoio, se ela existir. |
+| RN12 | Novo | Com a opção desmarcada, o resultado é igual ao da v0.1. |
+| RNF01 a RNF05 | Sem mudança | Continua sendo página estática, sem salvar nada, com dados separados das regras. O app precisa de internet só para carregar a biblioteca do mapa (Leaflet). |
+| CA01 a CA08 | Sem mudança | Executados de novo com a opção desmarcada (seção 11.5). |
+| CA09 a CA12 | Novos | Os da seção 10.4, sem alteração. |
+
+### 11.3 Antes e depois
+
+| Ponto | Antes (v0.1) | Depois (v0.2) | Justificativa | Como verificamos |
+|---|---|---|---|---|
+| Ponto de apoio | Só aparecia se a rota passasse por ele por acaso. | A pessoa pode pedir uma rota que passe por um ponto de apoio. | História de usuário: "saber onde posso parar se precisar". | CA09 a CA12 no `tests.html`; A09 a A13 no `tests-app.html`; passos M09 a M12 no `TESTES.md`. |
+| Mapa | 4 pontos e 5 trechos fictícios, em tabela. | Ruas reais do OpenStreetMap, desenhadas no mapa. | Mostrar por onde a pessoa vai andar. | A03: todas as 1.140 combinações de perfil, saída e chegada encontram rota. |
+| Cálculo | Testava todos os caminhos. | Dijkstra sobre o grafo de ruas. | Com centenas de ruas, testar todos os caminhos não termina. A seção 10.2 (D4) já indicava Dijkstra para um mapa maior. | A03 e A04 (nenhuma rota de cadeirante passa por degrau). |
+| Tela | Formulário e resultado em texto, na mesma página. | Duas etapas: seus dados e sua rota. | Separar a escolha do resultado deixa a tela mais simples no celular. | Uso no navegador, no computador e no celular (seção 11.5). |
+| Interdição | Caixas T1 a T5 antes do cálculo. | Toque na rua no mapa; a rota é refeita na hora. | Não dá para listar centenas de ruas em caixas de marcar. | A06 e A07 no `tests-app.html`. |
+| Mapa de referência | Era a página principal. | Fica em `mapa-referencia/`, com a opção de apoio. | Os critérios CA usam E1 a E4, que são fáceis de conferir à mão. | `tests.html`: 27 de 27 aprovados. |
+
+### 11.4 Decisões tomadas na v0.2
+
+| Código | Decisão | Motivo |
+|---|---|---|
+| D7 | Baixar as ruas uma vez e guardar no projeto (`app/ruas.js`), em vez de consultar um serviço de mapas a cada rota. | O app funciona mesmo se o serviço estiver fora do ar, e as regras de penalidade por perfil continuam nossas. |
+| D8 | Tratar como piso regular a rua sem piso cadastrado no OpenStreetMap. | É o dado disponível. Fica registrado como limitação no `README.md`. |
+| D9 | Penalidade proporcional à distância do trecho. | As ruas reais têm tamanhos diferentes. Uma penalidade fixa puniria igual 10 m e 300 m de paralelepípedo. |
+| D10 | No app, contar o ponto de apoio quando a rota passa a até 60 m dele. | Os apoios reais ficam ao lado da rua, não em cima de um cruzamento. |
+| D11 | Com a opção marcada, testar cada ponto de apoio como parada (saída → apoio → chegada) e escolher o de menor custo. | Aplica a RN10 sem mudar a regra de menor custo (RN06). |
+| D12 | Quando saída e chegada ficam no mesmo ponto de rua, mostrar um passo "siga a pé até...". | Antes, a lista de passos ficava vazia (por exemplo, Praça da República → Teatro de Santa Isabel). |
+
+### 11.5 Testes da v0.2 e caso de exceção
+
+O registro completo está em [`TESTES.md`](../TESTES.md). Resultado da execução automatizada de 30/11/2026:
+
+- `tests.html` (mapa de referência): **27 de 27 aprovados**. São os 21 testes da v0.1 (CA01 a CA08, custos, bloqueio, interdição, desempate), que continuam passando, mais CA09, CA10, CA11, CA12, RN11b e RN12.
+- `tests-app.html` (app com ruas reais): **13 de 13 aprovados** (A01 a A13).
+
+| Teste | Entrada | Esperado | Observado (automatizado, 30/11/2026) |
+|---|---|---|---|
+| CA09 | Cadeirante, E3 → E4, opção desmarcada. | E3 → E4 (T4), 100 m, sem apoio. | E3 → E4, 100 m, sem apoio. |
+| CA10 | Cadeirante, E3 → E4, opção marcada. | E3 → E2 → E4 (T5, T2), 180 m, alerta de paralelepípedo em T2, apoio em E2. | E3 → E2 → E4, 180 m, alerta em T2, apoio em E2. |
+| CA11 | T5 interditado, cadeirante, E3 → E4, opção marcada. | Aviso de que não há rota com apoio e a rota E3 → E4, 100 m. | "Não existe rota com ponto de apoio para o perfil Cadeirante entre esses pontos. Esta é a rota sem ponto de apoio." e E3 → E4, 100 m. |
+| CA12 | Idoso, E1 → E4, opção marcada. | Mesma rota do CA04: E1 → E2 → E4, 200 m. | E1 → E2 → E4, 200 m. |
+| RN12 | Todos os pares e perfis, opção desmarcada. | Resultado igual ao da v0.1. | Igual em todos os pares. |
+| A09, A10 | App: cadeirante, Igreja da Madre de Deus → Rua da Moeda, opção marcada. | A rota passa por um ponto de apoio. | Passa pela Caixa Cultural Recife (795 m, desvio de 640 m em relação à rota sem apoio). |
+
+**Caso de exceção testado (CA11 e A12).** O caso de exceção é pedir uma rota com ponto de apoio quando nenhuma é possível. No mapa de referência (CA11), com T5 interditado, o cadeirante não consegue chegar a E2 sem passar pelo degrau de T3. No app (A12), todas as ruas a até 200 m de cada ponto de apoio foram interditadas e a rota pedida foi Igreja de São Pedro dos Clérigos → Igreja da Penha, perfil idoso. Nos dois casos, a tela mostrou o aviso da RN11 e, em seguida, a rota sem apoio, sem travar e sem mostrar rota vazia. As entradas inválidas da v0.1 continuam tratadas: perfil inválido (CA07), saída igual à chegada (CA08 e A02), ponto inexistente (RN02) e falta de rota acessível (CA06 e A07).
+
+### 11.6 Registro do uso de IA na v0.2
+
+A v0.2 foi feita com apoio de IA a partir da seção 10.4 desta documentação e de pedidos da equipe (mapa com ruas, rota desenhada, ícones por tipo de lugar, opção de ponto de apoio). O registro dos pedidos está no [`PROMPT.md`](../PROMPT.md).
+
+| Situação | O quê | Como foi conferido |
+|---|---|---|
+| Aceito | A estrutura do app em duas etapas, o uso do Leaflet, o grafo de ruas com Dijkstra e a opção de ponto de apoio. | `tests.html` (27 de 27) e `tests-app.html` (13 de 13), e uso no navegador. |
+| Corrigido | A seção de resultado não ficava escondida na primeira etapa. | Corrigido o estilo e conferido no navegador. |
+| Corrigido | A legenda do mapa cobria o pino de chegada. | O enquadramento do mapa ganhou uma margem embaixo; conferido no celular e no computador. |
+| Corrigido | Interditar uma rua bloqueava só um pedaço dela. | Passou a bloquear todos os pedaços com o mesmo nome; teste A06. |
+| Corrigido | A lista de passos ficava vazia quando saída e chegada ficavam no mesmo ponto de rua (Praça da República → Teatro de Santa Isabel). | Passo "siga a pé até..."; testes A05 e A08. |
+| Corrigido | O contorno do rio aparecia deformado no mapa ilustrado. | Corrigida a simplificação do contorno; conferido no navegador. |
+| Descartado | Usar um serviço de rotas pronto, pela internet, para calcular o caminho. | Não aplica as penalidades por perfil (RN03 a RN05) e depende de um serviço externo. |
+| Descartado | Mostrar a rota do mapa de referência (E1 a E4) no mapa real. | Os pontos E1 a E4 e as distâncias da seção 5.1 são de referência e não batem com as ruas reais. Os dois ficaram separados. |
+
+Gerar o código não foi tratado como prova de que funciona: cada regra foi conferida pelos testes automáticos e pelos passos manuais do `TESTES.md`.
+
+### 11.7 Contribuições da Entrega 3
+
+Cada integrante preenche a própria linha, com o link de um commit seu e como conferiu.
+
+| Integrante | O que fez na v0.2 | Link do commit | Como conferiu |
+|---|---|---|---|
+| Aluisio Tavares<br>@Aluisio-Tavares03 | Implementei a v0.2 com apoio de IA (mapa real, duas etapas, opção de ponto de apoio), os testes automáticos e esta seção. | [preencher] | Rodei `tests.html` (27 de 27) e `tests-app.html` (13 de 13) e testei o app no navegador. |
+| Eric Guzik<br>@emg-tech | [preencher] | [preencher] | [preencher] |
+| Felipe Jansen<br>@fjes-sys | [preencher] | [preencher] | [preencher] |
+| João Pohlmann<br>@jfpbcs-maker | [preencher] | [preencher] | [preencher] |
+| Luiz Targino<br>@LuizTargino01 | [preencher] | [preencher] | [preencher] |

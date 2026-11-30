@@ -146,6 +146,10 @@ select:focus { border-color: var(--azulejo); }
 .apoios li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
 .apoios .ic-apoio { width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--verde) 15%, transparent); color: var(--verde); display: grid; place-items: center; }
 .apoios small { display: block; color: var(--tinta-2); }
+.apoio-pedido { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--verde) 12%, var(--papel)); font-size: 14px; }
+.apoio-pedido .ic-apoio { width: 28px; height: 28px; border-radius: 8px; background: var(--verde); color: #fff; display: grid; place-items: center; }
+.apoio-pedido small { display: block; color: var(--tinta-2); }
+.passo.parada .ic { background: var(--verde); color: #fff; }
 .vazio { color: var(--tinta-2); font-size: 13.5px; margin: 0; }
 .interdicao { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--chao); }
 .interdicao p { margin: 0; font-size: 13px; color: var(--tinta-2); }
@@ -264,6 +268,7 @@ select:focus { border-color: var(--azulejo); }
         <legend>Preferências</legend>
         <div class="opcoes">
           <label class="check"><input type="checkbox" id="evitar-avenidas"><span>Evitar avenidas movimentadas<small>Prefere ruas calmas, mesmo que a rota fique um pouco mais longa.</small></span></label>
+          <label class="check"><input type="checkbox" id="passar-apoio"><span>Quero passar por um ponto de apoio<small>A rota passa por um banheiro ou lugar acessível para uma pausa, mesmo que fique mais longa.</small></span></label>
           <label class="check"><input type="checkbox" id="comparar" checked><span>Mostrar o caminho mais curto para comparar<small>Aparece tracejado no mapa, sem considerar o piso.</small></span></label>
         </div>
       </fieldset>
