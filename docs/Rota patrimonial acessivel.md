@@ -459,7 +459,9 @@ Cada integrante preenche a própria linha, com o link de um commit seu e como co
 | Integrante | O que fez na v0.2 | Link do commit | Como conferiu |
 |---|---|---|---|
 | Aluisio Tavares<br>@Aluisio-Tavares03 | Implementei a v0.2 com apoio de IA (mapa real, duas etapas, opção de ponto de apoio), os testes automáticos e esta seção. | 7f19e49 | Rodei `tests.html` (27 de 27) e `tests-app.html` (13 de 13) e testei o app no navegador. |
-| Eric Guzik<br>@emg-tech | [preencher] | [preencher] | [preencher] |
+| Eric Guzik<br>@emg-tech | Refiz na v0.2 os testes de entrada e validação (M01, M07 e
+M08) na página do mapa de referência, com a opção de ponto de apoio desmarcada, e registrei os resultados e prints no `TESTES.md`. | https://github.com/Aluisio-
+Tavares03/Rota-Patrimonial-Acessivel1/commits?author=emg-tech | Comparei as mensagens da tela com os critérios CA01, CA07 e CA08. |
 | Felipe Jansen<br>@fjes-sys | [preencher] | [preencher] | [preencher] |
 | João Pohlmann<br>@jfpbcs-maker | Testei a opção de ponto de apoio no mapa de referência (M09, M10 e M12), rodei `tests.html` e `tests-app.html` e registrei os resultados e prints no `TESTES.md`. | https://github.com/Aluisio-Tavares03/Rota-Patrimonial-Acessivel1/commits?author=jfpbcs-maker | Comparei cada rota com a tabela da seção 10.4 (CA09, CA10 e CA12) e conferi o placar dos testes automáticos. |
 | Luiz Targino<br>@LuizTargino01 | [preencher] | [preencher] | [preencher] |
