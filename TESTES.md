@@ -40,7 +40,12 @@ Para repetir: abra `tests.html` e `tests-app.html` no navegador e confira o plac
 
 ### Testes manuais da v0.2
 
-M01 a M08 são os mesmos passos da v0.1 (tabela mais abaixo), agora feitos na página `mapa-referencia/index.html`, com "Quero passar por um ponto de apoio" **desmarcado**. M09 a M14 são novos.
+M01 a M08 (CA01 a CA08) | `mapa-referencia/` | Repetir os passos da v0.1 com a opção
+de apoio desmarcada. | Os mesmos resultados da v0.1. | Mesmos resultados da v0.1 (CA01 a
+CA08 aprovados no `tests.html`). | Aprovado (automatizado) | Responsável: Eric Guzik
+(M01, M07, M08) e Luiz Targino (M02 a M06). Eric, em [DD/MM]/2026: aprovado, mesmos
+resultados da v0.1 (prints `evidencias/M01.png`, `M07.png`, `M08.png`). Luiz: [a
+preencher].
 
 | Teste | Página | Entrada ou ação | Resultado esperado | Observado (execução automatizada, 30/11/2026) | Situação | Manual (equipe) |
 |---|---|---|---|---|---|---|
@@ -55,10 +60,22 @@ M01 a M08 são os mesmos passos da v0.1 (tabela mais abaixo), agora feitos na p�
 ---
 
 # Registro da v0.1
-
-
+| M01 (CA01) | Abrir a página e olhar o item "1. Seu perfil" e as listas de pontos. |
+Três perfis: Cadeirante, Idoso, Carrinho de bebê. Listas com E1 a E4. | Três perfis e
+pontos E1 a E4 exibidos. | Responsável: Eric Guzik. Executado em [DD/MM]/2026 na página
+`mapa-referencia/`: aprovado, três perfis (Cadeirante, Idoso, Carrinho de bebê) e pontos
+E1 a E4 exibidos. Print: `evidencias/M01.png`. |
+| M07 (CA07) | Recarregar a página e clicar em "Calcular rota" sem escolher perfil. |
+Mensagem de perfil inválido, pedindo a escolha. | "Perfil inválido. Escolha cadeirante,
+idoso ou carrinho de bebê." | Responsável: Eric Guzik. Executado em [DD/MM]/2026 na
+página `mapa-referencia/`: aprovado, mensagem "Perfil inválido. Escolha cadeirante,
+idoso ou carrinho de bebê.". Print: `evidencias/M07.png`. |
 Há dois tipos de teste:
-
+| M08 (CA08) | Escolher um perfil e o mesmo ponto (E2) como saída e chegada. Calcular. |
+Mensagem de que saída e chegada precisam ser diferentes. | "Saída e chegada precisam ser
+diferentes. Escolha de novo." O resultado anterior continua na tela. | Responsável: Eric
+Guzik. Executado em [DD/MM]/2026 na página `mapa-referencia/`: aprovado, mensagem "Saída
+e chegada precisam ser diferentes. Escolha de novo." Print: `evidencias/M08.png`. |
 1. **Testes automáticos das regras** (`tests.html`): chamam as funções de `regras.js` diretamente, sem clicar na tela.
 2. **Testes manuais da interface** (este roteiro): alguém da equipe abre o `index.html`, faz as ações e anota o que viu.
 
